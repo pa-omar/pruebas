@@ -96,6 +96,28 @@ builder.Services.Addinfraestructure();
 
 /* Swagger */
 builder.Services.AddControllers();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendCors", policy =>
+    {
+        policy
+            .SetIsOriginAllowed(origin =>
+            {
+                if (string.IsNullOrWhiteSpace(origin)) return false;
+
+                var host = new Uri(origin).Host;
+
+                return host == "localhost"
+                       || host == "127.0.0.1"
+                       || host.EndsWith(".vercel.app")
+                       || host.EndsWith(".ngrok-free.app");
+            })
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
@@ -129,6 +151,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("FrontendCors");
 
 /* JWT Inicialización */
 app.UseAuthentication();

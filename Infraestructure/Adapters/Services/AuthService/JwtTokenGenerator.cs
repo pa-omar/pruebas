@@ -37,14 +37,24 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         {
             new Claim(ClaimTypes.NameIdentifier, user.user_id.ToString()),
             new Claim(ClaimTypes.Email, user.email),
-            new Claim(ClaimTypes.Name, $"{user.first_name} {user.last_name}"),
-            new Claim(ClaimTypes.Role,           Roles.Client)
+            new Claim(ClaimTypes.Name, $"{user.first_name} {user.last_name}")
         };
 
-        // foreach (var userRole in user.user_roleusers)
-        // {
-        //     claims.Add(new Claim(ClaimTypes.Role, userRole.role.name));
-        // }
+        var roles = user.user_roleusers
+            .Select(userRole => userRole.role.name)
+            .Where(roleName => !string.IsNullOrWhiteSpace(roleName))
+            .Distinct()
+            .ToList();
+
+        if (roles.Count == 0)
+        {
+            roles.Add(Roles.Admin);
+        }
+
+        foreach (var roleName in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, roleName));
+        }
 
         return GenerateToken(claims);
     }

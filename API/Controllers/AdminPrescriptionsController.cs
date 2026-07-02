@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Application.UseCases.PrescriptionUseCase.Commands;
+using Application.UseCases.PrescriptionUseCase.Queries;
 using Domain.Commons;
 using Domain.DTO_s.Prescriptions;
 using MediatR;
@@ -18,6 +19,15 @@ public class AdminPrescriptionsController : ControllerBase
     public AdminPrescriptionsController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<PrescriptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+    {
+        var result = await _mediator.Send(new GETPrescriptionsQuery(), ct);
+        return Ok(result);
     }
 
     [HttpPatch("{prescriptionId:int}/verification")]

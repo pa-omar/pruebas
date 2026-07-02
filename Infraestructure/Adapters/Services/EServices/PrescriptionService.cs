@@ -19,6 +19,16 @@ public class PrescriptionService : IPrescriptionService
         _auditService = auditService;
     }
 
+    public async Task<IEnumerable<PrescriptionDto>> GetAllAsync(CancellationToken ct)
+    {
+        var prescriptions = await _unitOfWork.PrescriptionUploadRepo.GetAllAsync(ct);
+
+        return prescriptions
+            .OrderByDescending(p => p.created_at)
+            .Select(p => p.ToDto())
+            .ToList();
+    }
+
     public async Task<PrescriptionDto> CreateAsync(int customerId, CreatePrescriptionDto request, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.ImageUrl))
